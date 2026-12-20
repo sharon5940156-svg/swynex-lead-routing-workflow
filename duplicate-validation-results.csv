@@ -1,0 +1,3 @@
+event_id,lead_id,segment,status,attempt,assigned_owner,test_result
+DUP-001,LEAD-101,Enterprise,open,1,Review Required,PASS
+DUP-001,LEAD-102,Small business,open,1,Review Required,PASS
