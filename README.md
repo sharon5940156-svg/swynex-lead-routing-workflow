@@ -1,15 +1,20 @@
 # SWYNEX – Lead Routing Workflow
 
-## Project Overview
-This project implements a Python-based lead routing workflow. It validates incoming lead records and assigns them to the appropriate team based on lead segment and status.
+## 1. Project Overview
 
-## Technologies Used
+This project implements a Python-based lead routing workflow using synthetic practice data. It validates incoming lead records and assigns them to the appropriate team based on lead segment and status.
+
+Invalid records and duplicate event IDs are flagged for manual review.
+
+## 2. Technologies Used
+
 - Python
 - Pandas
-- CSV files
+- CSV
+- Google Colab
 - GitHub
 
-## Routing Rules
+## 3. Routing Rules
 
 | Lead Segment | Status | Routing Result |
 |---|---|---|
@@ -19,14 +24,32 @@ This project implements a Python-based lead routing workflow. It validates incom
 | Any valid segment | Pending | Pending Queue |
 | Any valid segment | Closed | Closed - No Active Assignment |
 | Invalid or missing values | Any | Review Required |
+| Duplicate event ID | Any | Review Required |
 
-## Project Files
-- `practice-data.csv` – Original practice input data.
-- `routed-leads.csv` – Processed output with assigned owners.
-- `lead_routing.py` – Python implementation of the routing workflow.
-- `validation-results.csv` – Validation test results (to be added).
+## 4. Validation Rules
 
-## How to Run
+The workflow checks:
+
+- Required input columns are present.
+- Required record values are not missing.
+- Lead segment and status belong to the accepted values.
+- Attempt is a positive integer.
+- Duplicate event IDs are flagged for review.
+
+**Assumption:** The attempt field is expected to contain a positive integer. Its business meaning was not specified in the supplied practice data.
+
+## 5. Project Files
+
+| File | Purpose |
+|---|---|
+| `practice-data.csv` | Original practice input data |
+| `lead_routing.py` | Python routing implementation |
+| `routed-leads.csv` | Processed routing output |
+| `validation-results.csv` | Core validation test evidence |
+| `duplicate-validation-results.csv` | Duplicate event validation evidence |
+| `workflow-diagram.md` | Workflow process diagram |
+
+## 6. How to Run
 
 1. Install Python.
 2. Install Pandas:
@@ -40,23 +63,32 @@ This project implements a Python-based lead routing workflow. It validates incom
 
 5. The workflow generates `routed-leads.csv`.
 
-## Assumptions
+## 7. Assumptions
+
 - Team ownership is used instead of assigning individual employees.
 - Open leads are assigned according to their segment.
 - Pending leads remain in the Pending Queue.
 - Closed leads receive no active team assignment.
-- Invalid or missing routing information is flagged for review.
-- This is a simulated workflow using practice data, not a live CRM integration.
+- Invalid records and duplicate event IDs are flagged for review.
+- Attempt values must be positive integers as a project validation assumption.
+- The workflow uses synthetic practice data and simulated routing rules.
 
-## Limitations
-- No live CRM integration or automatic notifications.
+## 8. Limitations
+
+- No live CRM integration.
+- No automatic email or notification system.
 - No individual employee assignment.
-- Routing is rule-based, not machine learning.
-- Duplicate event detection and attempt-value validation are not yet implemented.
+- Routing uses predefined rules, not machine learning.
+- Duplicate event IDs are flagged for review; automated duplicate resolution is not implemented.
+- The workflow is a demonstration and is not connected to a production system.
 
-## Project Status
-Initial implementation completed. Validation improvements and evidence documentation are in progress.
+## 9. Project Status
 
----
-**Project:** SWYNEX AI Workflow Automation Internship – Task 1  
+Python routing implementation, workflow documentation, and validation evidence have been added to the repository.
+
+## 10. Internship Details
+
+**Program:** SWYNEX AI Workflow Automation Internship  
+**Task:** Task 1 – Map Workflow  
 **Author:** Thatiparthi Sharon
+
