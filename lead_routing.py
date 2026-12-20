@@ -1,7 +1,6 @@
 
 import pandas as pd
 
-# Team ownership rules
 OWNER_RULES = {
     "Small business": "Small Business Team",
     "Mid-market": "Mid-Market Team",
@@ -9,17 +8,26 @@ OWNER_RULES = {
 }
 
 VALID_STATUSES = ["open", "pending", "closed"]
+REQUIRED_FIELDS = ["event_id", "lead_id", "segment", "status", "attempt"]
 
 
-def route_lead(row):
-    """Determine the correct owner based on lead segment and status."""
-
-    required_fields = ["event_id", "lead_id", "segment", "status", "attempt"]
+def route_lead(row, duplicate_event=False):
+    # Check for duplicate event IDs
+    if duplicate_event:
+        return "Review Required"
 
     # Check required fields
-    for field in required_fields:
+    for field in REQUIRED_FIELDS:
         if pd.isna(row[field]) or str(row[field]).strip() == "":
             return "Review Required"
+
+    # Validate attempt value
+    try:
+        attempt = float(row["attempt"])
+        if attempt <= 0 or not attempt.is_integer():
+            return "Review Required"
+    except (ValueError, TypeError):
+        return "Review Required"
 
     segment = row["segment"]
     status = row["status"]
@@ -31,29 +39,30 @@ def route_lead(row):
     if status not in VALID_STATUSES:
         return "Review Required"
 
-    # Route based on status
+    # Apply routing rules
     if status == "open":
         return OWNER_RULES[segment]
-    elif status == "pending":
+
+    if status == "pending":
         return "Pending Queue"
-    else:
-        return "Closed - No Active Assignment"
+
+    return "Closed - No Active Assignment"
 
 
 def main():
-    input_file = "practice-data.csv"
-    output_file = "routed-leads.csv"
+    df = pd.read_csv("practice-data.csv")
 
-    df = pd.read_csv(input_file)
-
-    required_fields = ["event_id", "lead_id", "segment", "status", "attempt"]
-
-    if not all(field in df.columns for field in required_fields):
+    if not all(field in df.columns for field in REQUIRED_FIELDS):
         raise ValueError("Input CSV is missing required columns.")
 
-    df["assigned_owner"] = df.apply(route_lead, axis=1)
+    duplicate_events = df["event_id"].duplicated(keep=False)
 
-    df.to_csv(output_file, index=False)
+    df["assigned_owner"] = [
+        route_lead(row, duplicate_events.iloc[index])
+        for index, (_, row) in enumerate(df.iterrows())
+    ]
+
+    df.to_csv("routed-leads.csv", index=False)
 
     print("Lead routing completed.")
     print(df[["lead_id", "segment", "status", "assigned_owner"]])
