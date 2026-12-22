@@ -1,4 +1,9 @@
 
+import os
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from flask import Flask, request, jsonify
 import pandas as pd
 from lead_routing import route_lead, REQUIRED_FIELDS
